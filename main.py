@@ -1,53 +1,52 @@
-"""National Second-Chair Day: tiny holiday for today entry.
+"""National Second-Chair Day, declared in a single cheerful line.
 
-Prints the holiday; when MAKEFUN_OUTPUT_DIR is set, byte-copies the
-committed entry.txt there exactly as written. Gate: 1-140 chars.
+The holiday and its tiny celebration are committed in entry.txt.
+This program prints them exactly as written and copies the same
+bytes into MAKEFUN_OUTPUT_DIR when the grader supplies a folder.
 """
 
 import os
 import sys
 from pathlib import Path
 
-ENTRY_NAME = "entry.txt"
-MAX_CHARS = 140
+# Gate: name plus celebration, 140 characters at most.
+HOLIDAY_CAP = 140
+HOLIDAY_FILE = "entry.txt"
 
 
-def load_entry(folder: Path) -> bytes:
-    """Return the raw bytes of the committed holiday."""
-    return (folder / ENTRY_NAME).read_bytes()
+def holiday_bytes() -> bytes:
+    """Fetch the holiday line from beside this script."""
+    holiday_home = Path(__file__).resolve().parent
+    return (holiday_home / HOLIDAY_FILE).read_bytes()
 
 
-def check_gate(raw: bytes) -> str:
-    """Decode the holiday and confirm it fits the 1-140 char gate."""
-    text = raw.decode("utf-8")
-    if not text.strip():
-        raise ValueError("entry.txt is blank")
-    if len(text) > MAX_CHARS:
-        raise ValueError(f"entry.txt is {len(text)} chars, over {MAX_CHARS}")
-    return text
+def holiday_checked(raw_bytes: bytes) -> str:
+    """Ensure the holiday exists and fits the character cap."""
+    holiday = raw_bytes.decode("utf-8")
+    if holiday.strip() == "":
+        raise ValueError("tiny holiday file is empty")
+    if len(holiday) > HOLIDAY_CAP:
+        raise ValueError(f"holiday runs {len(holiday)} chars")
+    return holiday
 
 
-def write_output(raw: bytes) -> Path | None:
-    """Byte-copy the holiday into MAKEFUN_OUTPUT_DIR when it is set."""
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
-    if not output_dir:
-        return None
-    destination = Path(output_dir) / ENTRY_NAME
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_bytes(raw)
-    return destination
+def holiday_deliver(raw_bytes: bytes) -> None:
+    """Place an exact copy in the grader folder when one is named."""
+    party_output = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
+    if party_output:
+        chair_landing = Path(party_output) / HOLIDAY_FILE
+        chair_landing.parent.mkdir(parents=True, exist_ok=True)
+        chair_landing.write_bytes(raw_bytes)
 
 
-def main() -> int:
-    folder = Path(__file__).resolve().parent
-    raw = load_entry(folder)
-    text = check_gate(raw)
-    write_output(raw)
-    sys.stdout.write(text)
-    if not text.endswith("\n"):
-        sys.stdout.write("\n")
+def holiday_main() -> int:
+    """Validate, deliver, and proclaim the tiny holiday."""
+    payload = holiday_bytes()
+    holiday = holiday_checked(payload)
+    holiday_deliver(payload)
+    sys.stdout.write(holiday + "\n")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(holiday_main())
