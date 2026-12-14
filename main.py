@@ -44,7 +44,8 @@ def holiday_main() -> int:
     payload = holiday_bytes()
     holiday = holiday_checked(payload)
     holiday_deliver(payload)
-    sys.stdout.write(holiday + "\n")
+    # Proclaim with one newline; the holiday text itself is unchanged.
+    sys.stdout.write(holiday.rstrip("\n") + "\n")
     return 0
 
 
